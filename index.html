@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>이모저모 — 이런 앱도, 저런 앱도 만드는 인디 앱 스튜디오</title>
+<meta name="description" content="이모저모는 호기심이 닿는 곳마다 작고 단단한 모바일 앱을 만드는 인디 스튜디오입니다. 2022년부터 15개의 앱을 출시했어요." />
+<meta property="og:title" content="이모저모 — 이런 앱도, 저런 앱도" />
+<meta property="og:description" content="15개의 색을 가진 작은 세계들. 인디 앱 스튜디오 이모저모." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Hahmlet:wght@300..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+<style>
+:root {
+  --cream: #faf3e3;
+  --cream-2: #f3e8cd;
+  --paper: #fdfaee;
+  --ink: #15130f;
+  --ink-2: #322e26;
+  --ink-soft: #6b6357;
+  --line: #1a1612;
+
+  /* 9 distinct accent colors — one per featured app */
+  --c-turtle:  #0c8088;
+  --c-wedding: #ff4d8b;
+  --c-trivia:  #f4c52e;
+  --c-word:    #7956e3;
+  --c-light:   #b6e84a;
+  --c-gift:    #ff7a3a;
+  --c-diary:   #92be7e;
+  --c-spoon:   #c84423;
+  --c-univ:    #4ba3ee;
+
+  --f-kr-display: 'Hahmlet', 'Pretendard', serif;
+  --f-kr-punch:   'Black Han Sans', 'Pretendard', sans-serif;
+  --f-en-punch:   'Bagel Fat One', cursive;
+  --f-body:       'Pretendard', system-ui, sans-serif;
+  --f-serif:      'Fraunces', Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Korean line-break fix: break only at spaces, not within syllables */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* ------- Grain texture overlay ------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--c-trivia); color: var(--ink); }
+
+/* ------- HEADER ------- */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px clamp(20px, 4vw, 48px);
+  background: rgba(250, 243, 227, 0.72);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .35s ease, padding .35s ease;
+}
+.site-header.scrolled {
+  border-color: rgba(21, 19, 15, 0.12);
+  padding-top: 16px; padding-bottom: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.logo-mark {
+  font-family: var(--f-kr-punch);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.logo-sub {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+nav {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 32px);
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  position: relative;
+  padding: 4px 0;
+  transition: color .2s ease;
+}
+nav a:hover { color: var(--ink); }
+nav a::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -1px;
+  width: 0; height: 1.5px;
+  background: var(--ink);
+  transition: width .35s cubic-bezier(.2,.8,.2,1);
+}
+nav a:hover::after { width: 100%; }
+
+.nav-mobile { display: none; }
+
+/* ------- HERO ------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  padding: 160px clamp(20px, 4vw, 56px) 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--f-en-punch);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp .8s ease .1s forwards;
+  flex-wrap: wrap;
+}
+.hero-eyebrow .dot {
+  width: 8px; height: 8px;
+  background: var(--c-wedding);
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.hero-eyebrow .sep { color: rgba(21,19,15,0.3); }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.4; }
+}
+
+.hero-title {
+  font-family: var(--f-kr-display);
+  font-weight: 700;
+  font-size: clamp(48px, 10.5vw, 168px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  margin-bottom: 44px;
+  position: relative;
+  z-index: 2;
+}
+.hero-title .line {
+  overflow: hidden;
+  display: block;
+}
+.hero-title .word, .hero-title .serif {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: rise .95s cubic-bezier(.2,.85,.2,1) forwards;
+}
+.hero-title .line-1 .word { animation-delay: .15s; }
+.hero-title .line-2 .word { animation-delay: .3s; }
+.hero-title .line-3 .serif { animation-delay: .42s; }
+.hero-title .line-3 .word  { animation-delay: .5s; }
+
+@keyframes rise {
+  to { transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-title .punct { color: var(--c-wedding); font-family: var(--f-kr-punch); }
+.hero-title .serif {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.62em;
+  letter-spacing: -0.02em;
+  color: var(--ink-soft);
+  vertical-align: 0.04em;
+  margin-right: 0.18em;
+}
+.hero-title .stamp {
+  font-family: var(--f-kr-punch);
+  font-weight: 400;
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+.hero-title .stamp .ch {
+  display: inline-block;
+  transition: transform .4s ease;
+}
+.hero-title .stamp .ch:nth-child(1) { color: var(--c-turtle);  transform: rotate(-3deg); }
+.hero-title .stamp .ch:nth-child(2) { color: var(--c-wedding); transform: rotate(2deg); }
+.hero-title .stamp .ch:nth-child(3) { color: var(--c-word);    transform: rotate(-1.5deg); }
+.hero-title .stamp .ch:nth-child(4) { color: var(--c-gift);    transform: rotate(2.5deg); }
+.hero-title .stamp:hover .ch { transform: rotate(0); }
+
+.hero-title .stamp .squiggle {
+  position: absolute;
+  left: -2%;
+  bottom: -0.18em;
+  width: 104%;
+  height: 0.22em;
+  pointer-events: none;
+  overflow: visible;
+}
+.hero-title .stamp .squiggle path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: drawLine 1.4s cubic-bezier(.7,0,.3,1) 1.2s forwards;
+}
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+.hero-sub {
+  max-width: 580px;
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.75;
+  color: var(--ink-2);
+  margin-bottom: 56px;
+  opacity: 0;
+  animation: fadeUp .8s ease .9s forwards;
+}
+.hero-sub strong { font-weight: 600; color: var(--ink); }
+
+.hero-meta {
+  display: flex;
+  gap: clamp(28px, 5vw, 64px);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  animation: fadeUp .8s ease 1.1s forwards;
+}
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1.5px solid var(--ink);
+  padding-top: 12px;
+  min-width: 110px;
+}
+.meta-num {
+  font-family: var(--f-kr-punch);
+  font-size: clamp(28px, 3.4vw, 44px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.meta-num em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--c-wedding);
+}
+.meta-lbl {
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+/* Floating sticker emojis */
+.stickers { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.sticker {
+  position: absolute;
+  font-size: clamp(36px, 5vw, 72px);
+  filter: drop-shadow(2px 3px 0 rgba(21,19,15,0.15));
+  animation: float 6s ease-in-out infinite;
+  user-select: none;
+}
+.sticker.s1 { top: 18%;  right: 8%;  animation-delay: 0s;   transform: rotate(-12deg); }
+.sticker.s2 { top: 8%;   left: 52%;  animation-delay: -1s;  transform: rotate(8deg); }
+.sticker.s3 { top: 62%;  right: 18%; animation-delay: -2s;  transform: rotate(-6deg); }
+.sticker.s4 { top: 76%;  right: 4%;  animation-delay: -3s;  transform: rotate(14deg); }
+.sticker.s5 { top: 36%;  right: 32%; animation-delay: -4s;  transform: rotate(-3deg); }
+.sticker.s6 { top: 88%;  left: 38%;  animation-delay: -2.5s;transform: rotate(10deg); }
+
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -14px; }
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--f-en-punch);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-soft);
+  opacity: 0;
+  animation: fadeUp .8s ease 1.4s forwards;
+}
+.scroll-hint::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: var(--ink);
+  margin: 8px auto 0;
+  animation: drop 2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes drop {
+  0%, 100% { transform: scaleY(0.4); opacity: 0.3; }
+  50%      { transform: scaleY(1);   opacity: 1; }
+}
+
+/* ------- MARQUEE ------- */
+.marquee {
+  background: var(--ink);
+  color: var(--cream);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 18px 0;
+  overflow: hidden;
+  position: relative;
+}
+.marquee-track {
+  display: flex;
+  gap: 36px;
+  white-space: nowrap;
+  animation: scroll 40s linear infinite;
+  font-family: var(--f-kr-punch);
+  font-size: clamp(20px, 2.6vw, 32px);
+  letter-spacing: -0.01em;
+  word-break: normal;
+}
+.marquee-track span {
+  display: inline-flex;
+  align-items: center;
+  gap: 36px;
+}
+.marquee-track .star { color: var(--c-trivia); font-size: 0.7em; }
+.marquee-track .a-turtle  { color: var(--c-turtle); }
+.marquee-track .a-wedding { color: var(--c-wedding); }
+.marquee-track .a-trivia  { color: var(--c-trivia); }
+.marquee-track .a-word    { color: var(--c-word); }
+.marquee-track .a-light   { color: var(--c-light); }
+.marquee-track .a-gift    { color: var(--c-gift); }
+.marquee-track .a-diary   { color: var(--c-diary); }
+.marquee-track .a-spoon   { color: var(--c-spoon); }
+.marquee-track .a-univ    { color: var(--c-univ); }
+
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ------- SECTION COMMON ------- */
+section.block {
+  padding: clamp(80px, 10vw, 140px) clamp(20px, 4vw, 56px);
+  position: relative;
+}
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-en-punch);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 32px;
+}
+.kicker::before {
+  content: '';
+  width: 28px; height: 1.5px;
+  background: var(--ink);
+}
+
+/* ------- ABOUT ------- */
+.about { background: var(--cream); }
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.about-title {
+  font-family: var(--f-kr-display);
+  font-weight: 600;
+  font-size: clamp(36px, 5.4vw, 86px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.about-title em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--c-wedding);
+  letter-spacing: -0.02em;
+}
+.about-title .hl {
+  position: relative;
+  display: inline-block;
+}
+.about-title .hl::after {
+  content: '';
+  position: absolute;
+  left: -2%;
+  bottom: 0.04em;
+  width: 104%;
+  height: 0.32em;
+  background: var(--c-trivia);
+  z-index: -1;
+  border-radius: 4px;
+  transform: rotate(-1.2deg);
+}
+
+.about-body {
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 16px;
+}
+.about-body p:first-child::first-letter {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 3em;
+  float: left;
+  line-height: 0.85;
+  margin: 0.08em 0.08em 0 0;
+  color: var(--c-turtle);
+}
+.about-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border: 1.2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.tag.a { background: var(--c-trivia); }
+.tag.b { background: var(--c-light); }
+.tag.c { background: var(--c-diary); }
+
+/* ------- APPS ------- */
+.apps {
+  background: var(--cream-2);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.apps-head {
+  max-width: 1280px;
+  margin: 0 auto 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+}
+.apps-head h2 {
+  font-family: var(--f-kr-display);
+  font-weight: 700;
+  font-size: clamp(40px, 6vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.apps-head h2 em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--c-word);
+}
+.apps-head p {
+  font-size: 16px;
+  color: var(--ink-2);
+  max-width: 360px;
+  padding-bottom: 8px;
+}
+
+.apps-grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.app-card {
+  --r: 0deg;
+  --c: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(var(--r));
+  transition: transform .4s cubic-bezier(.2,.85,.2,1), box-shadow .35s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+}
+.app-card:nth-child(1) { --r: -2.4deg; }
+.app-card:nth-child(2) { --r:  1.6deg; transform: rotate(var(--r)) translateY(18px); }
+.app-card:nth-child(3) { --r: -1.2deg; }
+.app-card:nth-child(4) { --r:  2.2deg; transform: rotate(var(--r)) translateY(-12px); }
+.app-card:nth-child(5) { --r: -0.8deg; transform: rotate(var(--r)) translateY(14px); }
+.app-card:nth-child(6) { --r:  1.8deg; }
+.app-card:nth-child(7) { --r: -2.0deg; transform: rotate(var(--r)) translateY(20px); }
+.app-card:nth-child(8) { --r:  0.6deg; }
+.app-card:nth-child(9) { --r: -1.6deg; transform: rotate(var(--r)) translateY(-6px); }
+
+.app-card:hover {
+  transform: rotate(0deg) translateY(-10px) !important;
+  box-shadow: 12px 14px 0 var(--ink);
+  z-index: 5;
+}
+
+.app-card .tape {
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  width: 64px;
+  height: 22px;
+  background: var(--c);
+  opacity: 0.85;
+  transform: rotate(-6deg);
+  border-left: 1px dashed rgba(0,0,0,0.18);
+  border-right: 1px dashed rgba(0,0,0,0.18);
+  z-index: 2;
+}
+.app-card:nth-child(2n) .tape { left: auto; right: 22px; transform: rotate(7deg); }
+
+.app-card .year-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--f-en-punch);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  z-index: 4;
+  transform: rotate(8deg);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.card-icon-area {
+  background: var(--c);
+  height: clamp(160px, 22vw, 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(72px, 9vw, 100px);
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 5px 5px 0 0;
+  position: relative;
+  overflow: hidden;
+  line-height: 1;
+}
+.card-icon-area::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.card-body {
+  padding: 22px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.card-tag {
+  font-family: var(--f-en-punch);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+.card-tag .dot { color: var(--c); margin: 0 4px; }
+.card-title {
+  font-family: var(--f-kr-punch);
+  font-weight: 400;
+  font-size: clamp(22px, 1.9vw, 28px);
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  line-height: 1.1;
+}
+.card-subtitle {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.card-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin-bottom: 18px;
+  flex: 1;
+}
+.card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 9px 14px;
+  background: var(--cream);
+  border: 1.2px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--f-en-punch);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  transition: background .25s ease, transform .25s ease, box-shadow .25s ease, color .25s ease;
+}
+.card-cta .arrow {
+  display: inline-block;
+  font-size: 13px;
+  transition: transform .25s ease;
+}
+.app-card:hover .card-cta {
+  background: var(--c);
+  transform: translateX(2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.app-card:hover .card-cta .arrow { transform: translate(3px, -3px); }
+a.app-card { text-decoration: none; color: inherit; }
+.plat {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border: 1.2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+a.plat { cursor: pointer; }
+a.plat:hover {
+  background: var(--c);
+  transform: translateY(-2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+a.plat::after {
+  content: '↗';
+  font-size: 10px;
+  opacity: 0.6;
+  margin-left: 2px;
+  transition: transform .2s ease, opacity .2s ease;
+}
+a.plat:hover::after {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+/* ------- PROCESS ------- */
+.process { background: var(--cream); }
+.process-head {
+  max-width: 1280px;
+  margin: 0 auto 72px;
+}
+.process-title {
+  font-family: var(--f-kr-display);
+  font-weight: 600;
+  font-size: clamp(36px, 5.6vw, 88px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  max-width: 1100px;
+}
+.process-title em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--c-light);
+  background: var(--ink);
+  padding: 0 0.16em;
+  border-radius: 4px;
+}
+.process-list {
+  list-style: none;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+}
+.process-list li {
+  position: relative;
+  padding-top: 28px;
+  border-top: 2px solid var(--ink);
+}
+.pr-num {
+  font-family: var(--f-en-punch);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+  display: block;
+}
+.process-list li h3 {
+  font-family: var(--f-kr-display);
+  font-weight: 600;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.process-list li h3 mark {
+  background: var(--c-trivia);
+  padding: 0 0.1em;
+  border-radius: 3px;
+  color: var(--ink);
+}
+.process-list li:nth-child(2) h3 mark { background: var(--c-light); }
+.process-list li:nth-child(3) h3 mark { background: var(--c-wedding); color: var(--paper); }
+.process-list li p {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.process-quote {
+  max-width: 720px;
+  margin: 96px auto 0;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(22px, 2.4vw, 36px);
+  line-height: 1.4;
+  color: var(--ink-2);
+  border-left: 3px solid var(--ink);
+  padding: 12px 0 12px 28px;
+}
+.process-quote cite {
+  display: block;
+  margin-top: 16px;
+  font-style: normal;
+  font-family: var(--f-en-punch);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+/* ------- HISTORY ------- */
+.history {
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+.history-head {
+  max-width: 1280px;
+  margin: 0 auto 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+}
+.history-title {
+  font-family: var(--f-kr-display);
+  font-weight: 600;
+  font-size: clamp(36px, 5.4vw, 84px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.history-title em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 500;
+  background: var(--c-trivia);
+  padding: 0 0.12em;
+  border-radius: 3px;
+}
+.history-intro {
+  font-size: 16px;
+  color: var(--ink-2);
+  line-height: 1.75;
+  max-width: 360px;
+  padding-bottom: 8px;
+}
+
+.history-grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(12px, 2vw, 28px);
+  position: relative;
+}
+
+.history-grid::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 0; right: 0;
+  height: 2px;
+  background: var(--ink);
+  z-index: 0;
+}
+
+.year-col {
+  --c: var(--ink);
+  position: relative;
+  padding-top: 56px;
+}
+
+.year-col:nth-child(1) { --c: var(--c-diary); }
+.year-col:nth-child(2) { --c: var(--c-trivia); }
+.year-col:nth-child(3) { --c: var(--c-word); }
+.year-col:nth-child(4) { --c: var(--c-wedding); }
+
+.year-num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--paper);
+  padding-right: 14px;
+  font-family: var(--f-en-punch);
+  font-size: clamp(22px, 2.6vw, 34px);
+  letter-spacing: 0.01em;
+  z-index: 1;
+  line-height: 1;
+}
+.year-num::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.year-col.current .year-num {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  top: -4px;
+}
+.year-col.current .year-num::before {
+  background: var(--c-wedding);
+  border-color: var(--paper);
+}
+
+.year-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.year-col li {
+  font-family: var(--f-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.35;
+  padding: 9px 12px;
+  background: var(--cream);
+  border: 1.2px solid var(--ink);
+  border-radius: 6px;
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+  cursor: default;
+}
+.year-col li:hover {
+  transform: translateX(3px) translateY(-2px);
+  background: var(--c);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.year-col li .lbl {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 400;
+  margin-top: 2px;
+  letter-spacing: 0.01em;
+}
+.year-col li:hover .lbl {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+.history-summary {
+  max-width: 1280px;
+  margin: 80px auto 0;
+  padding-top: 32px;
+  border-top: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--f-kr-punch);
+  font-size: clamp(20px, 2.4vw, 32px);
+  letter-spacing: -0.02em;
+  flex-wrap: wrap;
+  gap: 12px;
+  line-height: 1.2;
+}
+.history-summary .num {
+  color: var(--c-wedding);
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 700;
+}
+.history-summary .infinity {
+  color: var(--c-word);
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.3em;
+  vertical-align: -0.05em;
+}
+
+/* ------- FOOTER ------- */
+footer {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 80px clamp(20px, 4vw, 56px) 40px;
+}
+.foot-grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  margin-bottom: 56px;
+}
+.foot-brand {
+  font-family: var(--f-kr-punch);
+  font-size: clamp(48px, 7vw, 104px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.foot-brand .acc { color: var(--c-wedding); }
+.foot-tagline {
+  font-family: var(--f-serif);
+  font-style: italic;
+  color: rgba(250,243,227,0.6);
+  margin-top: 16px;
+  font-size: 16px;
+  max-width: 380px;
+  line-height: 1.5;
+}
+.foot-col h4 {
+  font-family: var(--f-en-punch);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-trivia);
+  margin-bottom: 18px;
+}
+.foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.foot-col a {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+  display: inline-block;
+  opacity: 0.85;
+  transition: opacity .2s ease;
+}
+.foot-col a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+.foot-baseline {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid rgba(250,243,227,0.15);
+  font-size: 12px;
+  color: rgba(250,243,227,0.5);
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--f-en-punch);
+  letter-spacing: 0.06em;
+}
+.foot-baseline .dot { color: var(--c-wedding); margin: 0 6px; }
+
+/* ------- RESPONSIVE ------- */
+@media (max-width: 1100px) {
+  .history-grid { grid-template-columns: repeat(4, minmax(190px, 1fr)); overflow-x: auto; padding-bottom: 12px; }
+}
+
+@media (max-width: 960px) {
+  .apps-grid { grid-template-columns: repeat(2, 1fr); }
+  .apps-head { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr; }
+  .process-list { grid-template-columns: 1fr; gap: 32px; }
+  .history-head { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr; }
+  .app-card:nth-child(n) { transform: rotate(var(--r)) translateY(0); }
+}
+
+@media (max-width: 640px) {
+  nav { display: none; }
+  .nav-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 10px 16px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .apps-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero { padding-top: 130px; padding-bottom: 60px; }
+  .sticker.s2, .sticker.s5 { display: none; }
+  .hero-meta { gap: 24px; }
+  .meta-item { min-width: 100px; }
+  .foot-baseline { flex-direction: column; align-items: flex-start; }
+  .history-grid { grid-template-columns: 1fr; gap: 28px; }
+  .history-grid::before { display: none; }
+  .year-col { padding-top: 50px; }
+  .history-summary { font-size: 22px; }
+}
+
+/* ------- ENTRANCE ANIMATIONS (CSS-only, always fires) ------- */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(24px) rotate(var(--r)); }
+  to   { opacity: 1; }
+}
+@keyframes yearIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.app-card  { animation: cardIn .8s cubic-bezier(.2,.85,.2,1) both; }
+.app-card:nth-child(1) { animation-delay: 100ms; }
+.app-card:nth-child(2) { animation-delay: 180ms; }
+.app-card:nth-child(3) { animation-delay: 260ms; }
+.app-card:nth-child(4) { animation-delay: 340ms; }
+.app-card:nth-child(5) { animation-delay: 420ms; }
+.app-card:nth-child(6) { animation-delay: 500ms; }
+.app-card:nth-child(7) { animation-delay: 580ms; }
+.app-card:nth-child(8) { animation-delay: 660ms; }
+.app-card:nth-child(9) { animation-delay: 740ms; }
+.year-col { animation: yearIn .7s cubic-bezier(.2,.85,.2,1) both; }
+.year-col:nth-child(1) { animation-delay: 150ms; }
+.year-col:nth-child(2) { animation-delay: 280ms; }
+.year-col:nth-child(3) { animation-delay: 410ms; }
+.year-col:nth-child(4) { animation-delay: 540ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="siteHeader">
+  <a href="#top" class="logo" aria-label="이모저모 홈">
+    <span class="logo-mark">이모저모</span>
+    <span class="logo-sub">studio</span>
+  </a>
+  <nav>
+    <a href="#about">소개</a>
+    <a href="#apps">앱</a>
+    <a href="#process">방식</a>
+    <a href="#history">히스토리</a>
+  </nav>
+  <a href="#apps" class="nav-mobile">앱 →</a>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-eyebrow">
+    <span class="dot"></span>
+    <span>since 2022</span>
+    <span class="sep">/</span>
+    <span>인디 앱 스튜디오</span>
+    <span class="sep">/</span>
+    <span>made in gyeonggi</span>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line line-1"><span class="word">이런 앱도<span class="punct">,</span></span></span>
+    <span class="line line-2"><span class="word">저런 앱도<span class="punct">.</span></span></span>
+    <span class="line line-3">
+      <span class="serif">전부&nbsp;</span><span class="word stamp">
+        <span class="ch">이</span><span class="ch">모</span><span class="ch">저</span><span class="ch">모</span>
+        <svg class="squiggle" viewBox="0 0 600 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M5 18 Q 60 4, 120 16 T 240 18 T 360 16 T 480 18 T 595 14"/>
+        </svg>
+      </span>
+    </span>
+  </h1>
+
+  <p class="hero-sub">
+    한 우물만 파지 않습니다. 호기심이 닿는 곳마다 작고 단단한 모바일 앱을 만들어요.<br/>
+    <strong>퀴즈, 게임, 다이어리, 응원봉</strong>까지 — 전혀 닮지 않은 <strong>15개의 출시작</strong>과, 다음 작품들.
+  </p>
+
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-num">15<em>+</em></span>
+      <span class="meta-lbl">출시한 앱</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">iOS · AOS</span>
+      <span class="meta-lbl">지원 플랫폼</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">2022</span>
+      <span class="meta-lbl">첫 출시 연도</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">∞</span>
+      <span class="meta-lbl">다음 아이디어</span>
+    </div>
+  </div>
+
+  <div class="stickers" aria-hidden="true">
+    <span class="sticker s1">🐢</span>
+    <span class="sticker s2">💍</span>
+    <span class="sticker s3">🧠</span>
+    <span class="sticker s4">📚</span>
+    <span class="sticker s5">💡</span>
+    <span class="sticker s6">🎁</span>
+  </div>
+
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span><span class="a-turtle">바다거북스프</span><span class="star">✦</span><span class="a-wedding">결혼고사</span><span class="star">✦</span><span class="a-trivia">상식도파민</span><span class="star">✦</span><span class="a-word">어휘역</span><span class="star">✦</span><span class="a-light">아이돌 응원봉</span><span class="star">✦</span><span class="a-gift">세상시</span><span class="star">✦</span><span class="a-diary">내 편 일기</span><span class="star">✦</span><span class="a-spoon">상식 한 줄</span><span class="star">✦</span><span class="a-univ">대학 위젯</span><span class="star">✦</span></span>
+    <span><span class="a-turtle">바다거북스프</span><span class="star">✦</span><span class="a-wedding">결혼고사</span><span class="star">✦</span><span class="a-trivia">상식도파민</span><span class="star">✦</span><span class="a-word">어휘역</span><span class="star">✦</span><span class="a-light">아이돌 응원봉</span><span class="star">✦</span><span class="a-gift">세상시</span><span class="star">✦</span><span class="a-diary">내 편 일기</span><span class="star">✦</span><span class="a-spoon">상식 한 줄</span><span class="star">✦</span><span class="a-univ">대학 위젯</span><span class="star">✦</span></span>
+  </div>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<section class="block about" id="about">
+  <div class="about-grid">
+    <div>
+      <span class="kicker">01 / 이모저모란</span>
+      <h2 class="about-title">
+        이런저런 <em>odds &amp; ends</em>를<br/>
+        모아 만드는<br/>
+        <span class="hl">작은 스튜디오</span>.
+      </h2>
+    </div>
+    <div class="about-body">
+      <p><strong>이모저모</strong>는 표준국어대사전에서 <em>"여러 가지 면이나 모양"</em>을 뜻하는 우리말이에요. 이름 그대로, 한 분야에 묶이지 않고 그때그때 흥미가 가는 아이디어를 모바일 앱으로 만들어 출시합니다.</p>
+      <p>도파민 터지는 상식 퀴즈, 묘하게 빠져드는 추리 게임, 매일 펼치는 다이어리, 콘서트장에서 반짝이는 응원봉까지 — 각각의 앱은 완전히 다른 얼굴을 하고 있지만, <strong>정성 들여 만든다</strong>는 약속만큼은 똑같습니다.</p>
+      <div class="about-tags">
+        <span class="tag a">since 2022</span>
+        <span class="tag b">Flutter · iOS Native</span>
+        <span class="tag c">Gyeonggi, KR</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPS ============ -->
+<section class="block apps" id="apps">
+  <div class="apps-head">
+    <div>
+      <span class="kicker">02 / 대표작</span>
+      <h2>아홉 가지 색의 <em>작은 세계</em>들.</h2>
+    </div>
+    <p>전체 15개 앱 중 가장 사랑받은 9개. 카드를 누르면 App Store로 바로 이동해요.</p>
+  </div>
+
+  <div class="apps-grid">
+    <!-- 1 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6753888656" target="_blank" rel="noopener" style="--c: var(--c-turtle);">
+      <div class="tape"></div>
+      <div class="year-stamp">'25</div>
+      <div class="card-icon-area">🐢</div>
+      <div class="card-body">
+        <span class="card-tag">Game<span class="dot">●</span>추리</span>
+        <h3 class="card-title">바다거북스프</h3>
+        <p class="card-subtitle">두뇌추리게임</p>
+        <p class="card-desc">"왜?"라는 질문 하나로 풀어가는 무한 추리 게임. 친구와 둘러앉아 이야기처럼 풀어보세요.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 2 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6743672409" target="_blank" rel="noopener" style="--c: var(--c-wedding);">
+      <div class="tape"></div>
+      <div class="year-stamp">'25</div>
+      <div class="card-icon-area">💍</div>
+      <div class="card-body">
+        <span class="card-tag">Lifestyle<span class="dot">●</span>관계</span>
+        <h3 class="card-title">결혼고사</h3>
+        <p class="card-subtitle">우리의 결혼 궁합은?</p>
+        <p class="card-desc">결혼 전, 알고 있다고 믿었던 우리 사이를 다시 묻는 100문 100답. 가볍게 시작해서 깊게 마칩니다.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 3 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6740456795" target="_blank" rel="noopener" style="--c: var(--c-trivia);">
+      <div class="tape"></div>
+      <div class="year-stamp">'25</div>
+      <div class="card-icon-area">🧠</div>
+      <div class="card-body">
+        <span class="card-tag">Quiz<span class="dot">●</span>상식</span>
+        <h3 class="card-title">상식도파민</h3>
+        <p class="card-subtitle">가볍게 보는 숏폼 상식</p>
+        <p class="card-desc">한 문제 풀면 다음이 더 궁금해지는, 무한 스크롤 상식 퀴즈. 5분이 30분 되는 마법.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 4 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6476744942" target="_blank" rel="noopener" style="--c: var(--c-word);">
+      <div class="tape"></div>
+      <div class="year-stamp">'24</div>
+      <div class="card-icon-area">📚</div>
+      <div class="card-body">
+        <span class="card-tag">Game<span class="dot">●</span>단어</span>
+        <h3 class="card-title">어휘역</h3>
+        <p class="card-subtitle">단어추리게임</p>
+        <p class="card-desc">의미가 비슷한 단어를 찾아가며 정답에 다가가는 단어 추리 게임. 매일 새 정답이 기다려요.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 5 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6449620290" target="_blank" rel="noopener" style="--c: var(--c-light);">
+      <div class="tape"></div>
+      <div class="year-stamp">'23</div>
+      <div class="card-icon-area">💡</div>
+      <div class="card-body">
+        <span class="card-tag">Lifestyle<span class="dot">●</span>덕질</span>
+        <h3 class="card-title">아이돌 응원봉</h3>
+        <p class="card-subtitle">콘서트장의 한 빛</p>
+        <p class="card-desc">콘서트장에서 휴대폰 한 대로 반짝이는 응원봉. 색·패턴·박자, 모두 손 안에서 다 됩니다.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 6 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6470126917" target="_blank" rel="noopener" style="--c: var(--c-gift);">
+      <div class="tape"></div>
+      <div class="year-stamp">'23</div>
+      <div class="card-icon-area">🎁</div>
+      <div class="card-body">
+        <span class="card-tag">Lifestyle<span class="dot">●</span>선물</span>
+        <h3 class="card-title">세상시</h3>
+        <p class="card-subtitle">상품권 시세 비교</p>
+        <p class="card-desc">받자마자 까먹어버리는 기프티콘 — 한 곳에 모아두고 시세도 비교, 만료 전엔 알려드립니다.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 7 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6553992312" target="_blank" rel="noopener" style="--c: var(--c-diary);">
+      <div class="tape"></div>
+      <div class="year-stamp">'24</div>
+      <div class="card-icon-area">📖</div>
+      <div class="card-body">
+        <span class="card-tag">Lifestyle<span class="dot">●</span>기록</span>
+        <h3 class="card-title">내 편 일기</h3>
+        <p class="card-subtitle">AI 응원 일기</p>
+        <p class="card-desc">매일 쓰면 AI가 나만의 응원을 건네주는 다이어리. 오래 쓰기 좋은 단순함이 무기예요.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 8 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6451434808" target="_blank" rel="noopener" style="--c: var(--c-spoon);">
+      <div class="tape"></div>
+      <div class="year-stamp">'23</div>
+      <div class="card-icon-area">🥄</div>
+      <div class="card-body">
+        <span class="card-tag">Quiz<span class="dot">●</span>데일리</span>
+        <h3 class="card-title">상식 한 줄</h3>
+        <p class="card-subtitle">위젯으로 보는 하루 상식</p>
+        <p class="card-desc">하루 한 줄씩, 부담 없이 떠먹는 상식. 잠금화면 위젯으로 무심히 만나봐요.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+
+    <!-- 9 -->
+    <a class="app-card" href="https://apps.apple.com/app/id6541751553" target="_blank" rel="noopener" style="--c: var(--c-univ);">
+      <div class="tape"></div>
+      <div class="year-stamp">'24</div>
+      <div class="card-icon-area">🎓</div>
+      <div class="card-body">
+        <span class="card-tag">Tools<span class="dot">●</span>학교</span>
+        <h3 class="card-title">꿈꾸는 수능</h3>
+        <p class="card-subtitle">대학 위젯</p>
+        <p class="card-desc">수능 D-Day부터 시간표·학사 일정까지, 학교 생활에 필요한 모든 것을 홈 화면 위젯 한 장으로.</p>
+        <span class="card-cta">App Store<span class="arrow">↗</span></span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="block process" id="process">
+  <div class="process-head">
+    <span class="kicker">03 / 일하는 방식</span>
+    <h2 class="process-title">
+      잘 만들고, 끝까지 만들고,<br/>
+      <em>계속 만듭니다.</em>
+    </h2>
+  </div>
+
+  <ol class="process-list">
+    <li>
+      <span class="pr-num">01 — IDEA</span>
+      <h3>아이디어가 떠오르면<br/><mark>일주일 안에</mark> 첫 화면.</h3>
+      <p>완벽한 기획서보다 빠른 프로토타입. 직접 써보고 재미있어야 다음 단계로 갑니다. 재미없으면 미련 없이 접어요.</p>
+    </li>
+    <li>
+      <span class="pr-num">02 — CRAFT</span>
+      <h3>기획부터 운영까지,<br/><mark>구석구석</mark> 챙깁니다.</h3>
+      <p>기획·디자인·개발·QA·운영을 빈틈없이. 결정이 빠르고, 사용자 한 명의 피드백도 가볍게 반영됩니다.</p>
+    </li>
+    <li>
+      <span class="pr-num">03 — KEEP</span>
+      <h3>출시하고 끝이 아니라<br/><mark>계속 다듬습니다.</mark></h3>
+      <p>출시 후 1~3년이 지난 앱들도 여전히 업데이트 중. 작아도 오래 가는 앱을 목표로 합니다.</p>
+    </li>
+  </ol>
+
+  <blockquote class="process-quote">
+    "큰 회사가 만들지 않을 작은 앱들. 그걸 만드는 게 인디 스튜디오의 일이라고 믿어요."
+    <cite>— Imojomo Notes</cite>
+  </blockquote>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="block history" id="history">
+  <div class="history-head">
+    <div>
+      <span class="kicker">04 / since 2022</span>
+      <h2 class="history-title">
+        한 해 한 해, 이런저런 앱들이<br/>
+        쌓여 <em>이모저모</em>가 됐어요.
+      </h2>
+    </div>
+    <p class="history-intro">
+      처음 만든 앱부터 지금까지, 한 해도 빠짐없이 무언가는 만들고 있었네요.
+    </p>
+  </div>
+
+  <div class="history-grid">
+    <div class="year-col">
+      <span class="year-num">2022</span>
+      <ul>
+        <li>토익 스피킹 타이머<span class="lbl">시험 대비 도구</span></li>
+        <li>Open App<span class="lbl">앱 런처</span></li>
+      </ul>
+    </div>
+    <div class="year-col">
+      <span class="year-num">2023</span>
+      <ul>
+        <li>Call My Name<span class="lbl">런닝맨 인물퀴즈</span></li>
+        <li>아이돌 응원봉<span class="lbl">콘서트의 빛</span></li>
+        <li>상식 한 줄<span class="lbl">하루 상식 위젯</span></li>
+        <li>토익 스피킹 Pro<span class="lbl">타이머의 진화</span></li>
+        <li>세상시<span class="lbl">상품권 시세</span></li>
+      </ul>
+    </div>
+    <div class="year-col">
+      <span class="year-num">2024</span>
+      <ul>
+        <li>어휘역<span class="lbl">단어 추리 게임</span></li>
+        <li>꿈꾸는 수능<span class="lbl">대학 위젯</span></li>
+        <li>내 편 일기<span class="lbl">AI 응원 일기</span></li>
+      </ul>
+    </div>
+    <div class="year-col current">
+      <span class="year-num">2025</span>
+      <ul>
+        <li>꼬마박사<span class="lbl">아이를 위한 호기심</span></li>
+        <li>상식도파민<span class="lbl">숏폼 상식</span></li>
+        <li>오픽 기출<span class="lbl">한눈에 보는 기출</span></li>
+        <li>결혼고사<span class="lbl">결혼 궁합</span></li>
+        <li>바다거북스프<span class="lbl">두뇌추리게임</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="history-summary">
+    <span><span class="num">15</span>개의 앱</span>
+    <span>4개 연도</span>
+    <span>다음은 <span class="infinity">∞</span></span>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-brand">이모저<span class="acc">모</span>.</div>
+      <p class="foot-tagline">odds &amp; ends, made with care.<br/>이런 앱도, 저런 앱도. 모두 정성껏.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#about">소개</a></li>
+        <li><a href="#process">일하는 방식</a></li>
+        <li><a href="#history">히스토리</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Apps</h4>
+      <ul>
+        <li><a href="#apps">대표작 9</a></li>
+        <li><a href="#history">전체 15</a></li>
+        <li><a href="#apps">iOS · Android</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-baseline">
+    <span>© 2026 IMOJOMO STUDIO <span class="dot">●</span> all apps made in gyeonggi</span>
+    <span>since 2022</span>
+  </div>
+</footer>
+
+<script>
+  // header scrolled state
+  const header = document.getElementById('siteHeader');
+  const onScroll = () => {
+    if (window.scrollY > 24) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+</body>
+</html>
